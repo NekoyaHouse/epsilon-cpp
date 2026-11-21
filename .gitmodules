@@ -1,0 +1,3 @@
+[submodule "thirdparty/NRI"]
+	path = thirdparty/NRI
+	url = https://github.com/NVIDIA-RTX/NRI.git

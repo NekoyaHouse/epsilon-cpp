@@ -10,6 +10,15 @@
             }
         },
         {
+            "name": "render",
+            "inherits": "default",
+            "binaryDir": "${sourceDir}/build/render",
+            "cacheVariables": {
+                "EPSILON_BUILD_RENDER": true,
+                "VCPKG_MANIFEST_FEATURES": "render"
+            }
+        },
+        {
             "name": "clangd",
             "inherits": "default",
             "generator": "Ninja",
@@ -23,6 +32,11 @@
         {
             "name": "default",
             "configurePreset": "default",
+            "configuration": "Debug"
+        },
+        {
+            "name": "render",
+            "configurePreset": "render",
             "configuration": "Debug"
         }
     ]
