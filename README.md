@@ -15,7 +15,7 @@ vcpkg 通过清单安装 `nlohmann-json`。Visual Studio 生成器将示例放�
 
 ## clangd
 
-安装 Ninja 后执行 `cmake --preset clangd`，生成 `build/clangd/compile_commands.json`。Windows 上请在 Visual Studio Developer PowerShell 中确认 `VCPKG_ROOT` 指向所用的 vcpkg，再运行该命令。将 clangd 的 `--compile-commands-dir` 参数指向 `build/clangd` 的绝对路径。
+安装 Ninja 并准备下文的 Vulkan 渲染依赖后，执行 `cmake --preset clangd`。该 preset 会为 Core 和 Vulkan 渲染代码生成 `build/clangd/compile_commands.json`，其中包含 Vulkan SDK 和 ImGui 的头文件路径。Windows 上请在 Visual Studio Developer PowerShell 中确认 `VCPKG_ROOT` 和 `VULKAN_SDK` 指向所用的安装目录，再运行该命令。将 clangd 的 `--compile-commands-dir` 参数指向 `build/clangd` 的绝对路径。
 
 ## 接入游戏宿主
 

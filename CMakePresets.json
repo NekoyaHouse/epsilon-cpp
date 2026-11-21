@@ -20,7 +20,7 @@
         },
         {
             "name": "clangd",
-            "inherits": "default",
+            "inherits": "render",
             "generator": "Ninja",
             "binaryDir": "${sourceDir}/build/clangd",
             "cacheVariables": {
