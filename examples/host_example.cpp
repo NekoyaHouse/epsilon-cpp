@@ -6,9 +6,9 @@
 #include <string>
 #include <string_view>
 
-#include "epsilon/core/config_manager.h"
-#include "epsilon/core/i18n.h"
-#include "epsilon/core/module_manager.h"
+#include "epsilon/core/config/config_manager.h"
+#include "epsilon/core/config/i18n.h"
+#include "epsilon/core/module/module_manager.h"
 
 namespace {
 

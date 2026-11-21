@@ -6,8 +6,8 @@
 #include <utility>
 #include <vector>
 
-#include "epsilon/core/listener_owner.h"
-#include "epsilon/core/setting.h"
+#include "epsilon/core/event/listener_owner.h"
+#include "epsilon/core/module/setting.h"
 
 namespace epsilon {
 

@@ -6,7 +6,7 @@
 #include <utility>
 #include <vector>
 
-#include "epsilon/core/event.h"
+#include "epsilon/core/event/event.h"
 
 namespace epsilon {
 

@@ -1,4 +1,4 @@
-#include "epsilon/core/i18n.h"
+#include "epsilon/core/config/i18n.h"
 
 #include <stdexcept>
 #include <utility>

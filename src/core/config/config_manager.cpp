@@ -1,4 +1,4 @@
-#include "epsilon/core/config_manager.h"
+#include "epsilon/core/config/config_manager.h"
 
 #include <exception>
 #include <fstream>
@@ -9,7 +9,7 @@
 #include <utility>
 #include <vector>
 
-#include "epsilon/core/module_manager.h"
+#include "epsilon/core/module/module_manager.h"
 #include "storage_id.h"
 
 namespace epsilon {

@@ -5,11 +5,12 @@ project(EpsilonCppCore VERSION 0.1.0 DESCRIPTION "Epsilon Cpp Core" LANGUAGES CX
 find_package(nlohmann_json CONFIG REQUIRED)
 
 add_library(epsilon_cpp_core STATIC
-    src/config_manager.cpp
-    src/i18n.cpp
-    src/listener_owner.cpp
-    src/module.cpp
-    src/storage_id.cpp
+    src/core/config/config_manager.cpp
+    src/core/config/i18n.cpp
+    src/core/config/storage_id.cpp
+    src/core/event/listener_owner.cpp
+    src/core/module/module.cpp
+    src/core/module/module_manager.cpp
 )
 add_library(Epsilon::Core ALIAS epsilon_cpp_core)
 
