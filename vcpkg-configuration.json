@@ -1,0 +1,11 @@
+{
+    "registries": [
+        {
+            "kind": "git",
+            "repository": "https://github.com/microsoft/vcpkg",
+            "baseline": "5cd4931b18d49c77074703cf293a7837ac7506fa",
+            "reference": "5cd4931b18d49c77074703cf293a7837ac7506fa",
+            "packages": ["imgui"]
+        }
+    ]
+}

@@ -35,7 +35,7 @@ Core 宿主的完整入口见 `examples/host_example.cpp`。
 
 ## Vulkan 渲染
 
-渲染构建使用 64 位工具链、CMake 3.30+ 和 Vulkan 1.3+ SDK。NRI v192 固定在 `thirdparty/NRI`，Dear ImGui 由 vcpkg 提供，清单版本 `1.92.9` 对应上游 `v1.92.9b`。NRI 的 ImGui 扩展依赖数据布局，升级时需要验证两者的组合。
+渲染构建使用 64 位工具链、CMake 3.30+ 和 Vulkan 1.3+ SDK。NRI v192 固定在 `thirdparty/NRI`。`vcpkg-configuration.json` 仅为 `imgui` 指定独立 registry，锁定到清单版本 `1.92.9`（上游 `v1.92.9b`）。其余包沿用 `vcpkg.json` 中的默认 baseline。NRI 的 ImGui 扩展依赖数据布局，升级时需要验证两者的组合。
 
 ```sh
 git submodule update --init --recursive
@@ -47,7 +47,7 @@ cmake --build --preset render
 
 ### 从下游宿主启用
 
-在下游顶层 `vcpkg.json` 中声明 `nlohmann-json` 和 `imgui`。如果下游 baseline 为 `imgui` 选择了其他版本，在下游清单的 `overrides` 中加入 `{"name": "imgui", "version": "1.92.9"}`。从下游仓库根目录递归初始化子模块。
+在下游顶层 `vcpkg.json` 中声明 `nlohmann-json` 和 `imgui`。如果下游当前的 registry 已提供 `imgui@1.92.9`，可在 `overrides` 中加入 `{"name": "imgui", "version": "1.92.9"}`。如果版本数据库里还没有这个版本，将本项目 `vcpkg-configuration.json` 中的 `imgui` registry 条目合并到下游的顶层配置。最后从下游仓库根目录递归初始化子模块。
 
 ```cmake
 set(EPSILON_BUILD_RENDER ON)
