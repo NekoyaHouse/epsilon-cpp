@@ -10,13 +10,26 @@
 
 #include <imgui.h>
 
+#include "epsilon/core/module/module_manager.h"
+#include "epsilon/render/gui/click_gui.h"
 #include "epsilon/render/vulkan_renderer.h"
 
 namespace {
 
-constexpr VkExtent2D kExtent{64, 64};
+constexpr VkExtent2D kExtent{656, 432};
 constexpr auto kFormat = VK_FORMAT_R8G8B8A8_UNORM;
 constexpr VkDeviceSize kReadbackSize = kExtent.width * kExtent.height * 4;
+
+class PreviewModule final : public epsilon::Module {
+public:
+    PreviewModule() : Module("preview", "diagnostics")
+    {
+        RegisterSetting("Show frame time", true);
+        RegisterSetting("Sample interval", 2, 1, 60, 1);
+        RegisterSetting("Opacity", 0.75f, 0.0f, 1.0f, 0.05f);
+        RegisterSetting("Label", "Preview");
+    }
+};
 
 void Check(VkResult result, const char* operation)
 {
@@ -227,12 +240,14 @@ struct Host {
         const auto* bytes = static_cast<const unsigned char*>(mapped);
         std::array<uint8_t, 4> background{};
         std::array<uint8_t, 4> foreground{};
+        std::array<uint8_t, 4> gui{};
         std::memcpy(background.data(), bytes, background.size());
         std::memcpy(foreground.data(), bytes + (20 * kExtent.width + 20) * 4, foreground.size());
+        std::memcpy(gui.data(), bytes + (36 * kExtent.width + 600) * 4, gui.size());
         vkUnmapMemory(device.device, readback_memory);
         if (background != std::array<uint8_t, 4>{0, 0, 255, 255} ||
-            foreground != std::array<uint8_t, 4>{255, 0, 0, 255}) {
-            throw std::runtime_error("Readback did not contain the preserved blue background and red ImGui rectangle");
+            foreground != std::array<uint8_t, 4>{255, 0, 0, 255} || gui == background) {
+            throw std::runtime_error("Readback did not contain the preserved background, ImGui rectangle and ClickGUI");
         }
         return recorded;
     }
@@ -249,10 +264,15 @@ int main()
         epsilon::render::VulkanRenderer renderer(host.device);
         ImGui::SetCurrentContext(renderer.GetImGuiContext());
         ImGui::GetIO().DisplaySize = {static_cast<float>(kExtent.width), static_cast<float>(kExtent.height)};
+        epsilon::ModuleManager modules;
+        modules.Add<PreviewModule>();
+        epsilon::render::gui::ClickGui click_gui(modules);
         uint64_t completed = 0;
         for (int frame = 0; frame < 4; ++frame) {
             ImGui::NewFrame();
             ImGui::GetBackgroundDrawList()->AddRectFilled({8, 8}, {32, 32}, IM_COL32(255, 0, 0, 255));
+            ImGui::SetNextWindowPos({64, 8}, ImGuiCond_Once);
+            click_gui.Draw();
             ImGui::Render();
             completed = host.RecordAndCheck(renderer, completed);
         }

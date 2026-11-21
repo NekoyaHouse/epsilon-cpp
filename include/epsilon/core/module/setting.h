@@ -33,6 +33,18 @@ struct Range {
     T step;
 };
 
+class SettingEditor {
+public:
+    virtual ~SettingEditor() = default;
+    virtual bool Edit(bool& value) = 0;
+    virtual bool Edit(std::string& value) = 0;
+    // A zero step denotes a setting without a configured range.
+    virtual bool Edit(std::int64_t& value, const Range<std::int64_t>& range) = 0;
+    virtual bool Edit(std::uint64_t& value, const Range<std::uint64_t>& range) = 0;
+    virtual bool Edit(float& value, const Range<float>& range) = 0;
+    virtual bool Edit(double& value, const Range<double>& range) = 0;
+};
+
 class SettingBase {
 public:
     virtual ~SettingBase() = default;
@@ -41,6 +53,8 @@ public:
 
     [[nodiscard]] const std::string& GetId() const noexcept { return id_; }
     virtual void Reset() = 0;
+    // Apply the editor's value when it reports an edit.
+    virtual bool Edit(SettingEditor&) { return false; }
     [[nodiscard]] virtual nlohmann::json Save() const = 0;
 
 protected:
@@ -85,6 +99,29 @@ public:
 
     void Set(T value) { value_ = Normalize(std::move(value)); }
     void Reset() override { value_ = default_; }
+    bool Edit(SettingEditor& editor) override
+    {
+        if constexpr (NumericSettingValue<T>) {
+            using Value = std::conditional_t<std::integral<T>,
+                std::conditional_t<std::is_signed_v<T>, std::int64_t, std::uint64_t>, T>;
+            const auto limits = range_.value_or(Range<T>{std::numeric_limits<T>::lowest(),
+                                                         std::numeric_limits<T>::max(), T{}});
+            const Range<Value> range{static_cast<Value>(limits.min), static_cast<Value>(limits.max),
+                                     static_cast<Value>(limits.step)};
+            Value value = static_cast<Value>(value_);
+            if (!editor.Edit(value, range)) {
+                return false;
+            }
+            Set(ReadNumber(value));
+        } else {
+            auto value = value_;
+            if (!editor.Edit(value)) {
+                return false;
+            }
+            Set(std::move(value));
+        }
+        return true;
+    }
     [[nodiscard]] nlohmann::json Save() const override { return value_; }
 
 private:

@@ -33,11 +33,14 @@ function(epsilon_add_nri)
 endfunction()
 epsilon_add_nri()
 
-add_library(epsilon_cpp_render STATIC vulkan_renderer.cpp)
+add_library(epsilon_cpp_render STATIC
+    gui/click_gui.cpp
+    vulkan_renderer.cpp
+)
 add_library(Epsilon::Render ALIAS epsilon_cpp_render)
 target_compile_features(epsilon_cpp_render PUBLIC cxx_std_20)
 target_include_directories(epsilon_cpp_render PUBLIC "${PROJECT_SOURCE_DIR}/include")
-target_link_libraries(epsilon_cpp_render PUBLIC Vulkan::Headers imgui::imgui PRIVATE Vulkan::Vulkan NRI)
+target_link_libraries(epsilon_cpp_render PUBLIC Epsilon::Core Vulkan::Headers imgui::imgui PRIVATE Vulkan::Vulkan NRI)
 set_target_properties(epsilon_cpp_render PROPERTIES CXX_EXTENSIONS OFF POSITION_INDEPENDENT_CODE ON)
 
 if(EPSILON_BUILD_EXAMPLE)

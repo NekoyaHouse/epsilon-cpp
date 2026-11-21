@@ -43,7 +43,7 @@ cmake --preset render
 cmake --build --preset render
 ```
 
-`epsilon_vulkan_example` 创建自己的 Vulkan 设备，清空离屏图像后调用 `Epsilon::Render`，再读取像素验证背景与 ImGui 图形。使用 Visual Studio 生成器时，可运行 `build/render/src/render/Debug/epsilon_vulkan_example.exe`。
+`epsilon_vulkan_example` 创建自己的 Vulkan 设备，在离屏图像中绘制 ImGui 图形和 ClickGUI，再读取像素验证绘制结果和原有背景。使用 Visual Studio 生成器时，可运行 `build/render/src/render/Debug/epsilon_vulkan_example.exe`。
 
 ### 从下游宿主启用
 
@@ -73,3 +73,18 @@ endif()
 5. resize 时在宿主同步后传入新的颜色视图和尺寸。退出或设备重建前，先等待所有已提交的 UI 命令完成，再销毁 `VulkanRenderer`，最后销毁宿主的 Vulkan 设备。ImGui context、输入和录制操作应放在宿主约定的同一线程。
 
 完整调用见 `examples/vulkan_render_example.cpp`。
+
+### ClickGUI
+
+链接 `Epsilon::Render`，在宿主的 ImGui 帧内调用 `ClickGui::Draw()`。界面按分类列出已注册的模块，勾选框直接切换模块，点击名称可编辑该模块的设置。数值使用设置定义的范围和步长，`Reset` 恢复单项默认值。宿主可传入 `bool*` 控制窗口开关，也可通过已有的 `ConfigManager` 保存修改。
+
+```cpp
+#include "epsilon/render/gui/click_gui.h"
+
+// 在宿主初始化时创建，modules 是已注册模块的 ModuleManager。
+epsilon::render::gui::ClickGui click_gui(modules);
+bool show_modules = true;
+
+// 每帧调用，位于 ImGui::NewFrame() 和 ImGui::Render() 之间。
+click_gui.Draw(&show_modules);
+```
