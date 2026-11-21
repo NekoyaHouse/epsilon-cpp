@@ -13,6 +13,10 @@ cmake --build --preset default
 
 vcpkg 通过清单安装 `nlohmann-json`。Visual Studio 生成器将示例放在 `build/Debug/epsilon_host_example.exe`，单配置生成器将示例放在 `build/epsilon_host_example`。直接运行会输出第 2 和第 4 帧的采样结果。传入配置目录可读写示例模块的配置。
 
+## clangd
+
+安装 Ninja 后执行 `cmake --preset clangd`，生成 `build/clangd/compile_commands.json`。Windows 上请在 Visual Studio Developer PowerShell 中确认 `VCPKG_ROOT` 指向所用的 vcpkg，再运行该命令。将 clangd 的 `--compile-commands-dir` 参数指向 `build/clangd` 的绝对路径。
+
 ## 接入游戏宿主
 
 将项目加入宿主的 CMake 构建，链接 `Epsilon::Core`，并在宿主的 vcpkg 清单中声明 `nlohmann-json`。作为子项目时，`EPSILON_BUILD_EXAMPLE` 默认关闭。
